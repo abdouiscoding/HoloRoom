@@ -16,11 +16,13 @@ import Support from './pages/Support';
 import './App.css';
 import PaymentSuccess from './pages/PaymentSuccess';
 import PaymentFailure from './pages/PaymentFailure';
+import SessionActivityObserver from './components/layout/SessionActivityObserver';
 
 function App() {
 
   return (
     <Router>
+      <SessionActivityObserver />
       <Routes>
 
         <Route path="/login" element={<LoginPage />} />

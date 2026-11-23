@@ -62,7 +62,11 @@ const DashboardLayout = () => {
   useEffect(() => {
     checkTokenExpiration(handleExpire);
     const interval = setInterval(() => checkTokenExpiration(handleExpire), 10000);
-    return () => clearInterval(interval);
+    window.addEventListener("holoroom:session-expired", handleExpire);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("holoroom:session-expired", handleExpire);
+    };
   }, []);
 
   // ===============================

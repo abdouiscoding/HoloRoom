@@ -50,6 +50,7 @@ public class SecurityConfig {
                 // PUBLIC
                 // =====================================
                 .requestMatchers("/api/auth/session").authenticated()
+                .requestMatchers("/api/auth/refresh").authenticated()
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/products/get/**").permitAll()
                 .requestMatchers("/api/reviews/all").permitAll()

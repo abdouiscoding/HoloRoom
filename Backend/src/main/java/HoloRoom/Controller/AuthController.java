@@ -31,6 +31,16 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("userRole", role));
     }
 
+    @PostMapping("/refresh")
+    public ResponseEntity<Map<String, String>> refreshSession(Authentication authentication) {
+        String token = userService.refreshSessionToken(authentication.getName());
+        if (token == null) {
+            return ResponseEntity.status(401).build();
+        }
+
+        return ResponseEntity.ok(Map.of("token", token));
+    }
+
     // REGISTER - STEP 1: START (Send Code)
     @PostMapping("/register/start")
     public ResponseEntity<?> startRegistration(@RequestBody User user) {

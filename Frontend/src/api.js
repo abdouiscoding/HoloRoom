@@ -31,6 +31,14 @@ export const myFetch = async (url, options = {}) => {
     ...options.headers // This ensures you don't overwrite headers passed in specific calls
   };
 
+  const authorizationHeader = Object.keys(defaultHeaders).find(
+    (header) => header.toLowerCase() === "authorization"
+  );
+  const currentToken = localStorage.getItem("token");
+  if (authorizationHeader && currentToken) {
+    defaultHeaders[authorizationHeader] = `Bearer ${currentToken}`;
+  }
+
   // Call the native fetch with your new default headers
   return fetch(url, {
     ...options,

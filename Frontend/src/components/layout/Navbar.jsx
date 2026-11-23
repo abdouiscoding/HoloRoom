@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ShoppingBag, User, Box, Menu, X } from 'lucide-react';
 import styles from './Navbar.module.css';
@@ -36,13 +36,14 @@ const Navbar = ({ onMenuToggle }) => {
   // ===============================
   // SESSION EXPIRE HANDLER
   // ===============================
-  const handleExpire = () => {
-    // prevent spam popup
-    if (showSessionPopup) return;
+  const handleExpire = useCallback(() => {
+    setShowSessionPopup((isPopupVisible) => {
+      if (isPopupVisible) return isPopupVisible;
 
-    localStorage.clear();
-    setShowSessionPopup(true);
-  };
+      localStorage.clear();
+      return true;
+    });
+  }, []);
 
   // ===============================
   // EFFECTS
@@ -61,12 +62,14 @@ const Navbar = ({ onMenuToggle }) => {
         checkTokenExpiration(handleExpire);
       }, 10000);
     }
+    window.addEventListener("holoroom:session-expired", handleExpire);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener("holoroom:session-expired", handleExpire);
       if (interval) clearInterval(interval);
     };
-  }, [showSessionPopup]);
+  }, [handleExpire]);
 
   // close mobile menu on route change
   useEffect(() => {

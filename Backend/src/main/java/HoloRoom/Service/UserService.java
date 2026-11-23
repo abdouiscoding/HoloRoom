@@ -138,6 +138,15 @@ public class UserService {
 
     }
 
+    public String refreshSessionToken(String userName) {
+        User user = userrepo.findByUserName(userName).orElse(null);
+        if (user == null || !user.isActive()) {
+            return null;
+        }
+
+        return jwtUtil.generateToken(user);
+    }
+
 
 
     public void deleteUser(Long id) {
