@@ -159,6 +159,96 @@
   text-align: center;
 }
 
+.notificationCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.notificationsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.notificationCard {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: white;
+}
+
+.notificationUnread {
+  border-left: 4px solid var(--accent-primary);
+  background: rgba(248, 157, 0, 0.04);
+}
+
+.notificationImage {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: rgba(36, 69, 104, 0.05);
+}
+
+.notificationContent {
+  min-width: 0;
+  flex: 1;
+}
+
+.notificationText {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-sm);
+  color: var(--text-primary);
+}
+
+.notificationText strong {
+  flex: 0 0 auto;
+}
+
+.notificationText span {
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notificationDate {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.notificationState,
+.notificationRead {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.notificationState {
+  border: 0;
+  background: transparent;
+  color: var(--accent-primary);
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .mainContent {
   background: var(--bg-glass);
   backdrop-filter: blur(16px);
@@ -650,6 +740,27 @@
   0% { box-shadow: 0 0 0 0 rgba(248, 157, 0, 0.4); }
   70% { box-shadow: 0 0 0 6px rgba(248, 157, 0, 0); }
   100% { box-shadow: 0 0 0 0 rgba(248, 157, 0, 0); }
+}
+
+@media (max-width: 600px) {
+  .notificationCard {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .notificationText {
+    display: block;
+  }
+
+  .notificationText span {
+    display: block;
+    white-space: normal;
+  }
+
+  .notificationState,
+  .notificationRead {
+    margin-left: 80px;
+  }
 }
 
 .wishlistCard {

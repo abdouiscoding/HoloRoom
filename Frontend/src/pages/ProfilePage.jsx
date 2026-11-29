@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import styles from "./ProfilePage.module.css";
 import { useWishlist } from "../context/WishlistContext";
 import { useOrders } from "../context/OrdersContext";
-import { Trash2, Eye, EyeOff, X } from "lucide-react";
+import { Trash2, Eye, EyeOff, X, Bell } from "lucide-react";
 import { API, myFetch, logAction } from "../api";
 
 const Logout = () => {
@@ -32,6 +32,9 @@ const ProfilePage = () => {
   const [profileImage, setProfileImage] = useState(
     localStorage.getItem("userImage")
   );
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState("");
 
   // Shared popup (used for wishlist remove AND order cancel)
   const [showPopup, setShowPopup] = useState(false);
@@ -57,6 +60,7 @@ const ProfilePage = () => {
   useEffect(() => {
     fetchWishlist();
     fetchOrders();
+    fetchNotifications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -107,6 +111,53 @@ const ProfilePage = () => {
 
   const userId = localStorage.getItem("userId");
   const token = localStorage.getItem("token");
+
+  async function fetchNotifications() {
+    if (!userId || !token) return;
+
+    setNotificationsLoading(true);
+    setNotificationsError("");
+    try {
+      const response = await myFetch(`${API}/api/notifications/user/${userId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        throw new Error(`Could not load notifications (${response.status})`);
+      }
+      setNotifications(await response.json());
+    } catch (error) {
+      setNotificationsError(error.message || "Could not load notifications");
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }
+
+  const updateNotificationState = async (notification, state) => {
+    try {
+      const response = await myFetch(
+        `${API}/api/notifications/user/${userId}/${notification.notificationId}/state`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ state }),
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Could not update notification (${response.status})`);
+      }
+      const updated = await response.json();
+      setNotifications((current) =>
+        current.map((item) =>
+          item.notificationId === updated.notificationId ? updated : item
+        )
+      );
+    } catch (error) {
+      setNotificationsError(error.message || "Could not update notification");
+    }
+  };
 
   // ---- (your existing username/email/password/shipping/image handlers, unchanged) ----
   const updateusername = async () => {
@@ -279,6 +330,14 @@ const ProfilePage = () => {
             <li className={`${styles.tabItem} ${activeTab === "wishlist" ? styles.active : ""}`} onClick={() => setActiveTab("wishlist")}>
               <i className="fas fa-heart"></i> Wishlist
             </li>
+            <li className={`${styles.tabItem} ${activeTab === "notifications" ? styles.active : ""}`} onClick={() => setActiveTab("notifications")}>
+              <Bell size={16} /> Notifications
+              {notifications.some((item) => item.state === "UNREAD") && (
+                <span className={styles.notificationCount}>
+                  {notifications.filter((item) => item.state === "UNREAD").length}
+                </span>
+              )}
+            </li>
           </ul>
         </aside>
 
@@ -398,6 +457,59 @@ const ProfilePage = () => {
                         <Trash2 size={16} /> Remove
                       </button>
                     </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "notifications" && (
+            <div className={styles.tabPanel}>
+              <h2>Notifications</h2>
+              {notificationsLoading ? (
+                <div className={styles.emptyState}><p>Loading notifications...</p></div>
+              ) : notificationsError ? (
+                <div className={styles.emptyState}>
+                  <p>{notificationsError}</p>
+                  <button className="btn-primary" onClick={fetchNotifications}>Try again</button>
+                </div>
+              ) : notifications.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <Bell size={40} />
+                  <p>You don't have any notifications yet.</p>
+                </div>
+              ) : (
+                <div className={styles.notificationsList}>
+                  {notifications.map((notification) => (
+                    <article
+                      key={notification.notificationId}
+                      className={`${styles.notificationCard} ${notification.state === "UNREAD" ? styles.notificationUnread : ""}`}
+                    >
+                      <img
+                        className={styles.notificationImage}
+                        src={notification.imageUrl || "/landingpage.png"}
+                        alt=""
+                      />
+                      <div className={styles.notificationContent}>
+                        <div className={styles.notificationText}>
+                          <strong>{notification.title}</strong>
+                          <span>{notification.description}</span>
+                        </div>
+                        <time className={styles.notificationDate}>
+                          {new Date(notification.createdAt).toLocaleString()}
+                        </time>
+                      </div>
+                      {notification.state === "UNREAD" ? (
+                        <button
+                          className={styles.notificationState}
+                          onClick={() => updateNotificationState(notification, "READ")}
+                        >
+                          Mark as read
+                        </button>
+                      ) : (
+                        <span className={styles.notificationRead}>Read</span>
+                      )}
+                    </article>
                   ))}
                 </div>
               )}

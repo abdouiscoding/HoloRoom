@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -24,6 +25,8 @@ import HoloRoom.Model.PCategories;
 import HoloRoom.Model.PImages;
 import HoloRoom.Model.PSizeColorStock;
 import HoloRoom.Model.Products;
+import HoloRoom.Events.ProductCreatedEvent;
+import HoloRoom.Events.ProductRestockedEvent;
 import HoloRoom.Repository.PCategoriesRepository;
 import HoloRoom.Repository.PImagesRepository;
 import HoloRoom.Repository.PSizeColorStockRepository;
@@ -64,6 +67,9 @@ public class ProductsController {
 
     @Autowired
     private SupabaseStorageService supabaseStorageService;
+
+    @Autowired
+    private ApplicationEventPublisher eventPublisher;
 
     //upload
     @PostMapping("/upload-model/{id}")
@@ -175,6 +181,7 @@ public class ProductsController {
     }
 
     Products savedProduct = productsService.saveProduct(product);
+    eventPublisher.publishEvent(new ProductCreatedEvent(savedProduct.getProductId()));
     return new ResponseEntity<>(savedProduct, HttpStatus.CREATED);
 }
 
@@ -242,6 +249,10 @@ public class ProductsController {
         // =========================
         // PSCS
         // =========================
+        boolean wasOutOfStock = p.getSizeColorStock().stream()
+                .mapToInt(PSizeColorStock::getProductStock)
+                .sum() <= 0;
+
         if (body.getSizeColorStock() != null) {
 
             p.getSizeColorStock().clear();
@@ -316,9 +327,14 @@ public class ProductsController {
             }
         }
 
-        return ResponseEntity.ok(
-            productsService.saveProduct(p)
-        );
+        boolean isInStock = p.getSizeColorStock().stream()
+                .mapToInt(PSizeColorStock::getProductStock)
+                .sum() > 0;
+        Products savedProduct = productsService.saveProduct(p);
+        if (wasOutOfStock && isInStock) {
+            eventPublisher.publishEvent(new ProductRestockedEvent(savedProduct.getProductId()));
+        }
+        return ResponseEntity.ok(savedProduct);
     }
 
     @PatchMapping("/update-basic/{id}")

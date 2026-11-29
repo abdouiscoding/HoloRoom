@@ -37,6 +37,9 @@ public class OrdersItemService {
     @Autowired
     private OrdersService ordersService;
 
+    @Autowired
+    private PSizeColorStockService pSizeColorStockService;
+
     public List<OrdersItem> getAllOrderItems() {
         return orderItemRepository.findAll();
     }
@@ -82,6 +85,7 @@ public class OrdersItemService {
         return null;
     }
 
+    @Transactional
     public OrdersItem cancelOrderItem(Long id) {
         OrdersItem orderItem = orderItemRepository.findById(id).orElse(null);
         if (orderItem == null) return null;
@@ -100,7 +104,12 @@ public class OrdersItemService {
             product.setPSold(product.getPSold() - item.getQuantity());
 
             PSizeColorStock target = pscsRepository.findById(item.getPscsId()).orElse(null);
-            if (target != null) target.setProductStock(target.getProductStock() + item.getQuantity());
+            if (target != null) {
+                pSizeColorStockService.updateStock(
+                    target.getPscsId(),
+                    target.getProductStock() + item.getQuantity()
+                );
+            }
             productsRepository.save(product);
         });
 
