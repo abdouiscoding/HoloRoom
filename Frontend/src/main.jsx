@@ -7,6 +7,8 @@ import { WishlistProvider } from './context/WishlistContext'
 import { ReviewsProvider } from './context/ReviewsContext'
 import { OrdersProvider } from './context/OrdersContext'
 
+localStorage.removeItem('userPassword')
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <CartProvider>

@@ -129,7 +129,7 @@ export const LoginPage = () => {
             }
 
             const token = data.token;
-            localStorage.setItem("userPassword", userPassword);
+            localStorage.removeItem("userPassword");
 
             const userDetailsResponse = await myFetch(`${API}/api/users/getbyinfo/${info}`, {
                 method: "GET",

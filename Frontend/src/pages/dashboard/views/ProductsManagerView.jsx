@@ -3,6 +3,11 @@ import { Plus, Edit, Trash2, X } from 'lucide-react';
 import styles from './DashboardViews.module.css';
 import { API, address, myFetch } from "../../../api";
 
+const getResponseError = async (response, action) => {
+  const details = await response.text();
+  return `${action} failed (${response.status})${details ? `: ${details}` : ""}`;
+};
+
 const ProductsManagerView = () => {
   const [products, setProducts] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -113,13 +118,20 @@ const ProductsManagerView = () => {
   // =========================
   const deleteProduct = (id) => {
   askConfirm("Delete this product?", async () => {
-    await myFetch(`${API}/api/products/delete/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` }
-    });
+    try {
+      const response = await myFetch(`${API}/api/products/delete/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!response.ok) {
+        throw new Error(await getResponseError(response, "Delete product"));
+      }
 
-    showInfo("Deleted successfully");
-    fetchProducts();
+      showInfo("Deleted successfully");
+      fetchProducts();
+    } catch (error) {
+      showInfo(error.message || "Error deleting product");
+    }
   });
   };
 
@@ -203,6 +215,9 @@ const ProductsManagerView = () => {
           body: JSON.stringify(body)
         });
 
+        if (!res.ok) {
+          throw new Error(await getResponseError(res, "Save product"));
+        }
         const data = await res.json();
         productId = data.pId;
       } else {
@@ -215,6 +230,9 @@ const ProductsManagerView = () => {
           body: JSON.stringify(body)
         });
 
+        if (!res.ok) {
+          throw new Error(await getResponseError(res, "Create product"));
+        }
         const data = await res.json();
         productId = data.pId;
       }
@@ -246,7 +264,7 @@ const ProductsManagerView = () => {
       fetchProducts();
 
     } catch (err) {
-      showInfo("Error saving product");
+      showInfo(err.message || "Error saving product");
     }
   };
 

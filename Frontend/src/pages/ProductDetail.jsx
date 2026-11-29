@@ -160,6 +160,8 @@ const ProductDetail = () => {
     navigate(-1);
   };
 
+  const productName = product.pName || product.name || "this product";
+
   const openPopup = (title, message, mode = 'ok') => {
     setPopupTitle(title);
     setPopupMessage(message);
@@ -206,7 +208,7 @@ const ProductDetail = () => {
           'Item added to wishlist successfully.',
           'ok'
         );
-        logAction("ADD_TO_WISHLIST", `User ${localStorage.getItem("userName")} added ${product.name} to wishlist`);
+        logAction("ADD_TO_WISHLIST", `User ${localStorage.getItem("userName")} added ${productName} to wishlist`);
       } else if (
         response.status === 409 ||
         text.toLowerCase().includes('exists')
@@ -303,7 +305,7 @@ const ProductDetail = () => {
           'Item removed from wishlist.',
           'ok'
         );
-        logAction("REMOVE_FROM_WISHLIST", `User ${localStorage.getItem("userName")} removed ${product.name} from wishlist`);
+        logAction("REMOVE_FROM_WISHLIST", `User ${localStorage.getItem("userName")} removed ${productName} from wishlist`);
       } else {
         const txt = await removeRes.text();
 

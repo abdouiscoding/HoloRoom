@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import styles from "./ProfilePage.module.css";
 import { useWishlist } from "../context/WishlistContext";
 import { useOrders } from "../context/OrdersContext";
-import { Trash2, Eye, EyeOff, X, Bell } from "lucide-react";
+import { Trash2, X, Bell } from "lucide-react";
 import { API, myFetch, logAction } from "../api";
 
 const Logout = () => {
@@ -46,7 +46,6 @@ const ProfilePage = () => {
   const { wishlistItems, removeFromWishlist, fetchWishlist } = useWishlist();
   const { orders, loading: ordersLoading, fetchOrders, cancelOrder } = useOrders();
 
-  const [showPasswordText, setShowPasswordText] = useState(false);
   const [newName, setNewName] = useState("");
   const [newplace, setNewplace] = useState("Algiers");
   const [newaddress, setNewaddress] = useState("");
@@ -539,10 +538,7 @@ const ProfilePage = () => {
                   <label>Password:</label>
                   <div className={styles.infoRow}>
                     <div className={styles.grid}>
-                      <p>{showPasswordText ? localStorage.getItem("userPassword") : "••••••••••••"}</p>
-                      <button type="button" className={styles.iconBtn} onClick={() => setShowPasswordText(!showPasswordText)}>
-                        {showPasswordText ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
+                      <p>••••••••••••</p>
                     </div>
                     <div className={styles.actionGroup}>
                       <button className="btn-secondary" onClick={updatepassword}>Change</button>

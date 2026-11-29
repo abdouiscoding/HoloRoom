@@ -15,7 +15,7 @@ const defaultRoutes = {
   ORDERS_MANAGER: "/dashboard/orders",
 };
 
-// Creational pattern — Factory: build a dashboard access profile from a verified role.
+// Strategy pattern: resolve the verified role to its dashboard access policy.
 export const createDashboardAccess = (role) => {
   const permissions = rolePermissions[role] || [];
 

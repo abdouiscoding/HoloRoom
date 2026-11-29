@@ -108,11 +108,13 @@ public class SecurityConfig {
                 // =====================================
                 // PRODUCT MANAGER
                 // =====================================
+                .requestMatchers(HttpMethod.PUT, "/api/products/update-full/**")
+                    .hasAnyAuthority("ADMIN", "PRODUCT_MANAGER", "ROLE_ADMIN", "ROLE_PRODUCT_MANAGER")
+                .requestMatchers(HttpMethod.DELETE, "/api/products/delete/**")
+                    .hasAnyAuthority("ADMIN", "PRODUCT_MANAGER", "ROLE_ADMIN", "ROLE_PRODUCT_MANAGER")
                 .requestMatchers("/api/products/**")
-                    .hasAnyRole("PRODUCT_MANAGER", "ADMIN")
+                    .hasAnyAuthority("ADMIN", "PRODUCT_MANAGER", "ROLE_ADMIN", "ROLE_PRODUCT_MANAGER")
                 .requestMatchers("/api/categories/**")
-                    .hasAnyRole("PRODUCT_MANAGER", "ADMIN")
-                .requestMatchers("/api/products/delete/**")
                     .hasAnyRole("PRODUCT_MANAGER", "ADMIN")
 
                 // =====================================

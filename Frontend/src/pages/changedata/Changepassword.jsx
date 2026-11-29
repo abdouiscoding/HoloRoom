@@ -16,7 +16,6 @@ const ChangePassword = () => {
 
   const updatePassword = async () => {
     try {
-      const token = localStorage.getItem("token");
       const userDetailsResponse = await myFetch(`${API}/api/users/getbyinfo/${info}`, {
                 method: "GET",
             });
@@ -47,8 +46,6 @@ const ChangePassword = () => {
         alert("Invalid or expired code");
         return;
       }
-
-      localStorage.setItem("userPassword", password)
 
       window.location.href = "/profile";
 
