@@ -70,7 +70,7 @@ const DashboardLayout = () => {
   }, []);
 
   // ===============================
-  // Behavioral pattern — Observer: re-verify when another tab changes the active token.
+  // Behavioral pattern — Observer: re-verify after any localStorage change in another tab.
   // ===============================
   useEffect(() => {
     let active = true;
@@ -107,7 +107,7 @@ const DashboardLayout = () => {
     };
 
     const onStorageChange = (event) => {
-      if (event.key === "token") verifySession();
+      if (event.storageArea === window.localStorage) verifySession();
     };
 
     verifySession();
