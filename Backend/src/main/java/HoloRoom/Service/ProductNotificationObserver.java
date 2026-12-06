@@ -6,11 +6,15 @@ import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import HoloRoom.Events.ProductCreatedEvent;
 import HoloRoom.Events.ProductRestockedEvent;
+import HoloRoom.Factory.NotificationFactory;
+import HoloRoom.Factory.NotificationFactory.NotificationType;
 import HoloRoom.Model.Notification;
 import HoloRoom.Model.PWishlistItem;
 import HoloRoom.Model.Products;
@@ -35,17 +39,22 @@ public class ProductNotificationObserver {
     @Autowired
     private ProductsRepository productsRepository;
 
-    @EventListener
+    @Autowired
+    private NotificationFactory notificationFactory;
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     @Transactional
     public void onProductCreated(ProductCreatedEvent event) {
-        Products product = productsRepository.findById(event.productId())
-                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+        Products product = productsRepository.findById(event.productId()).orElse(null);
+        if (product == null) {
+            return;
+        }
         List<User> customers = userRepository.findByUserRole("USER");
-        String title = "New in store: " + product.getProductName();
-        String description = "A new product is now available in the store.";
-
         customers.forEach(user -> notificationRepository.save(
-                createNotification(user.getUserId(), product, "NEW_PRODUCT", title, description)));
+                notificationFactory.create(
+                        NotificationType.NEW_PRODUCT,
+                        user.getUserId(),
+                        product)));
     }
 
     @EventListener
@@ -61,23 +70,10 @@ public class ProductNotificationObserver {
             }
         }
 
-        String title = "Back in store: " + product.getProductName();
-        String description = "An item on your wishlist is available again.";
         interestedUsers.forEach(userId -> notificationRepository.save(
-                createNotification(userId, product, "BACK_IN_STOCK", title, description)));
-    }
-
-    private Notification createNotification(
-            Long userId, Products product, String type, String title, String description) {
-        Notification notification = new Notification();
-        notification.setUserId(userId);
-        notification.setProductId(product.getProductId());
-        notification.setType(type);
-        notification.setTitle(title);
-        notification.setDescription(description);
-        notification.setImageUrl(product.getImages() == null || product.getImages().isEmpty()
-                ? null
-                : product.getImages().get(0).getProductImage());
-        return notification;
+                notificationFactory.create(
+                        NotificationType.BACK_IN_STOCK,
+                        userId,
+                        product)));
     }
 }

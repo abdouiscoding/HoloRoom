@@ -9,12 +9,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import HoloRoom.Model.Notification;
 import HoloRoom.Repository.UserRepository;
+import HoloRoom.Service.DailyPromoNotificationService;
 import HoloRoom.Service.NotificationService;
 
 @RestController
@@ -26,6 +28,27 @@ public class NotificationController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private DailyPromoNotificationService dailyPromoNotificationService;
+
+    @PostMapping("/promo/send")
+    public ResponseEntity<Map<String, String>> sendDailyPromo(Authentication authentication) {
+        boolean authorized = authentication != null
+                && authentication.getAuthorities().stream()
+                        .anyMatch(authority ->
+                                "ROLE_ADMIN".equals(authority.getAuthority())
+                                        || "ROLE_MARKETING_MANAGER".equals(authority.getAuthority())
+                                        || "ADMIN".equals(authority.getAuthority())
+                                        || "MARKETING_MANAGER".equals(authority.getAuthority()));
+
+        if (!authorized) {
+            return ResponseEntity.status(403).build();
+        }
+
+        dailyPromoNotificationService.sendDailyPromo();
+        return ResponseEntity.ok(Map.of("message", "Daily promo notification sent"));
+    }
 
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<Notification>> getByUserId(

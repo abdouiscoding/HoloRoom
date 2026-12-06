@@ -1,7 +1,6 @@
 package HoloRoom.Controller;
 
 import java.util.List;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import HoloRoom.Model.Orders;
 import HoloRoom.Model.OrdersItem;
-import HoloRoom.Repository.OrdersRepository;
+import HoloRoom.Facade.CheckoutFacade;
 import HoloRoom.Service.OrdersItemService;
 import HoloRoom.Service.OrdersService;
 
@@ -28,6 +27,9 @@ public class OrdersController {
 
     @Autowired
     private OrdersItemService ordersItemService;
+
+    @Autowired
+    private CheckoutFacade checkoutFacade;
 
     // GET orders List
     @GetMapping("/get")
@@ -125,7 +127,7 @@ public class OrdersController {
             @PathVariable Long userId,
             @RequestBody CheckoutRequest request) {
         try {
-            OrdersItem saved = ordersItemService.checkoutFromCart(
+            OrdersItem saved = checkoutFacade.checkoutFromCart(
                 userId,
                 request.getCartId(),
                 request.getCouponDiscount() == null ? 0 : request.getCouponDiscount()

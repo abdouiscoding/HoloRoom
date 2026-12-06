@@ -3,27 +3,15 @@ package HoloRoom.Controller;
 import java.util.Map;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import HoloRoom.Service.ChargilyService;
-import HoloRoom.Service.OrdersItemService;
-import HoloRoom.Model.Log;
-import HoloRoom.Service.LogService;
+import HoloRoom.Facade.CheckoutFacade;
 
 @RestController
 @RequestMapping("/api/payment/chargily")
 public class ChargilyController {
 
-    @Autowired private ChargilyService chargilyService;
-    @Autowired private OrdersItemService ordersItemService;
-    @Autowired private LogService logService;
-
-    @Value("${chargily.webhook.url}")
-    private String webhookUrl;
-
-    @Value("${frontend.url}")
-    private String frontendUrl;
+    @Autowired private CheckoutFacade checkoutFacade;
 
     @PostMapping("/create")
     public ResponseEntity<?> createCheckout(@RequestBody Map<String, Object> body) {
@@ -35,19 +23,9 @@ public class ChargilyController {
                 ? 0 : Integer.parseInt(body.get("couponDiscount").toString());
             String paymentMethod = body.getOrDefault("paymentMethod", "edahabia").toString();
 
-            String successUrl = frontendUrl + "/payment/success";
-            String failureUrl = frontendUrl + "/payment/failure";
-
-            Map<String, String> result = chargilyService.createCheckout(
+            Map<String, String> result = checkoutFacade.createPaymentCheckout(
                 userId, cartId, couponDiscount, amount,
-                successUrl, failureUrl, webhookUrl, paymentMethod
-            );
-
-            logService.saveLog(new Log(
-                "PAYMENT_INITIATED",
-                "Chargily checkout created (" + paymentMethod + "), " + amount + " DZD",
-                userId
-            ));
+                paymentMethod);
 
             return ResponseEntity.ok(result);
         } catch (Exception e) {
@@ -61,7 +39,7 @@ public class ChargilyController {
             @RequestBody String payload,
             @RequestHeader(value = "signature", required = false) String signature) {
         try {
-            if (!chargilyService.verifySignature(payload, signature)) {
+            if (!checkoutFacade.verifyWebhookSignature(payload, signature)) {
                 return ResponseEntity.status(401).body("Invalid signature");
             }
 
@@ -79,19 +57,13 @@ public class ChargilyController {
                     ? Integer.parseInt(metadata.getString("couponDiscount"))
                     : 0;
 
-                ordersItemService.checkoutFromCart(userId, cartId, couponDiscount);
-
-                logService.saveLog(new Log(
-                    "PAYMENT_SUCCESS",
-                    "Order paid via Chargily, cart #" + cartId,
-                    userId
-                ));
+                checkoutFacade.completePaidCheckout(userId, cartId, couponDiscount);
             } else if ("checkout.failed".equals(type)) {
                 JSONObject data = event.getJSONObject("data");
                 JSONObject metadata = data.optJSONObject("metadata");
                 if (metadata != null) {
                     Long userId = Long.parseLong(metadata.getString("userId"));
-                    logService.saveLog(new Log("PAYMENT_FAILED", "Chargily payment failed", userId));
+                    checkoutFacade.recordFailedPayment(userId);
                 }
             }
 

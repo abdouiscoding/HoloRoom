@@ -88,16 +88,17 @@ public class PReviewsService {
 
     private void updateProductRating(Long productId) {
         List<PReviews> reviews = getProductReviews(productId);
-        if (reviews != null && !reviews.isEmpty()) {
-            double averageRating = reviews.stream()
-                .mapToInt(PReviews::getpRating)
-                .average()
-                .orElse(0.0);
-            Products product = productsRepository.findById(productId).orElse(null);
-            if (product != null) {
-                product.setProductRating(averageRating);
-                productsRepository.save(product);
-            }
+        double averageRating = reviews == null || reviews.isEmpty()
+                ? 0.0
+                : reviews.stream()
+                        .mapToInt(PReviews::getpRating)
+                        .average()
+                        .orElse(0.0);
+
+        Products product = productsRepository.findById(productId).orElse(null);
+        if (product != null) {
+            product.setProductRating(averageRating);
+            productsRepository.save(product);
         }
     }
 }

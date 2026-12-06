@@ -228,7 +228,7 @@ public Products applypdiscounts(Products product) {
     // Save product
     // =========================
     public Products saveProduct(Products product) {
-        return productsRepository.save(product);
+        return productsRepository.saveAndFlush(product);
     }
 
     // =========================
