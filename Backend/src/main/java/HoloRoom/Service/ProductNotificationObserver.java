@@ -10,6 +10,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Propagation;
 
 import HoloRoom.Events.ProductCreatedEvent;
 import HoloRoom.Events.ProductRestockedEvent;
@@ -43,7 +44,7 @@ public class ProductNotificationObserver {
     private NotificationFactory notificationFactory;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void onProductCreated(ProductCreatedEvent event) {
         Products product = productsRepository.findById(event.productId()).orElse(null);
         if (product == null) {
