@@ -25,6 +25,7 @@ import HoloRoom.Repository.PWishlistItemRepository;
 import HoloRoom.Repository.ProductsRepository;
 import HoloRoom.Repository.UserRepository;
 
+// Observer
 @Component
 public class ProductNotificationObserver {
 

@@ -12,6 +12,7 @@ import HoloRoom.Service.ChargilyService;
 import HoloRoom.Service.LogService;
 import HoloRoom.Service.OrdersItemService;
 
+// Facade
 @Component
 public class CheckoutFacade {
 

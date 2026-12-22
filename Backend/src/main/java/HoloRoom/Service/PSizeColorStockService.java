@@ -18,17 +18,14 @@ public class PSizeColorStockService {
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    // Retrieve all size/color/stock entries for a product
     public List<PSizeColorStock> getProductSizeColorStocks(Long productId) {
         return pSizeColorStockRepository.findByProduct_PId(productId);
     }
 
-    // Retrieve specific size/color/stock entry by ID
     public Optional<PSizeColorStock> getSizeColorStockById(Long id) {
         return pSizeColorStockRepository.findById(id);
     }
 
-    // Save or update size/color/stock entry
     @Transactional
     public PSizeColorStock saveSizeColorStock(PSizeColorStock pscs) {
         PSizeColorStock existing = pscs.getPscsId() == null
@@ -49,12 +46,10 @@ public class PSizeColorStockService {
         return saved;
     }
 
-    // Delete size/color/stock entry by ID
     public void deleteSizeColorStock(Long id) {
         pSizeColorStockRepository.deleteById(id);
     }
 
-    // Update stock quantity for a specific size/color entry
     @Transactional
     public void updateStock(Long id, int newStock) {
         PSizeColorStock pscs = pSizeColorStockRepository.findById(id)

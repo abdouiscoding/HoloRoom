@@ -31,7 +31,6 @@ public class OrdersController {
     @Autowired
     private CheckoutFacade checkoutFacade;
 
-    // GET orders List
     @GetMapping("/get")
     public ResponseEntity<List<Orders>> getAllOrders() {
         List<Orders> orders = ordersService.getAllOrders();
@@ -43,7 +42,6 @@ public class OrdersController {
         return ResponseEntity.ok(ordersService.getAllOrders());
     }
 
-    // GET order item by id
     @GetMapping("/get/{ordersId}")
     public ResponseEntity<OrdersItem> getOrderById(@PathVariable Long ordersId) {
         OrdersItem order = ordersItemService.getOrderItemById(ordersId);
@@ -52,7 +50,6 @@ public class OrdersController {
                 : new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
-    // GET order items by user id
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<OrdersItem>> getOrderItemsByUserId(@PathVariable Long userId) {
         List<OrdersItem> orderItems = ordersItemService.getOrderItemsByUserId(userId);
@@ -65,7 +62,6 @@ public class OrdersController {
         return new ResponseEntity<>(hasOrders, HttpStatus.OK);
     }
 
-    // POST create order item /add it to user list
     @PostMapping("/create/{userId}")
     public ResponseEntity<OrdersItem> createOrderItem(@PathVariable Long userId, @RequestBody OrdersItem orderItem) {
         try {
@@ -77,7 +73,6 @@ public class OrdersController {
         }
     }
 
-    // PUT update order item status
     @PutMapping("/update/status/{orderItemId}")
     public ResponseEntity<OrdersItem> updateOrderItemStatus(@PathVariable Long orderItemId, @RequestBody UpdateStatusRequest request) {
         try {
@@ -90,7 +85,6 @@ public class OrdersController {
         }
     }
 
-    // DELETE order item
     @DeleteMapping("/delete/{orderItemId}")
     public ResponseEntity<Void> deleteOrderItem(@PathVariable Long orderItemId) {
         try {
@@ -101,7 +95,6 @@ public class OrdersController {
         }
     }
 
-    // GET order items from orders list
     @GetMapping("/{orderId}/items")
     public ResponseEntity<List<OrdersItem>> getOrderItems(@PathVariable Long orderId) {
         List<OrdersItem> items = ordersService.getAllOrderItems(orderId);
@@ -141,11 +134,10 @@ public class OrdersController {
         }
     }
 
-    // DTO at the bottom of the class
     public static class CheckoutRequest {
         private Long cartId;
         private String paymentMethod;
-        private Integer couponDiscount; // 0–35
+        private Integer couponDiscount;
 
         public Long getCartId() { return cartId; }
         public void setCartId(Long cartId) { this.cartId = cartId; }
@@ -155,7 +147,6 @@ public class OrdersController {
         public void setCouponDiscount(Integer couponDiscount) { this.couponDiscount = couponDiscount; }
     }
 
-    // Request DTO
     public static class UpdateStatusRequest {
         private String status;
 

@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import HoloRoom.Model.Notification;
 import HoloRoom.Model.Products;
 
+// Factory
 @Component
 public class NotificationFactory {
 

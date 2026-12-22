@@ -71,7 +71,6 @@ public class ProductsController {
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    //upload
     @PostMapping("/upload-model/{id}")
     public ResponseEntity<?> uploadModel(
             @PathVariable Long id,
@@ -134,14 +133,12 @@ public class ProductsController {
         }
     }   
 
-    // GET all products
     @GetMapping("/get")
     public ResponseEntity<List<Products>> getAllProducts() {
         List<Products> products = productsService.getAllProducts();
         return new ResponseEntity<>(products, HttpStatus.OK);
     }
 
-    // GET product by ID
     @GetMapping("/get/{id}")
     public ResponseEntity<Products> getProductById(@PathVariable Long id) {
         Products product = productsService.getProductById(id);
@@ -153,25 +150,21 @@ public class ProductsController {
     @PostMapping("/create")
     public ResponseEntity<Products> createProduct(@RequestBody Products product) {
     
-    // 1. Link OneToMany (Images)
     if (product.getImages() != null) {
         for (PImages img : product.getImages()) {
             img.setProduct(product);
         }
     }
 
-    // 2. Link OneToMany (SizeColors)
     if (product.getSizeColorStock() != null) {
         for (PSizeColorStock scs : product.getSizeColorStock()) {
             scs.setProduct(product);
         }
     }
 
-    // 3. Handle ManyToMany (Categories)
     if (product.getCategories() != null) {
         List<PCategories> persistedCategories = new ArrayList<>();
         for (PCategories cat : product.getCategories()) {
-            // Find existing category by name so we don't duplicate "Hoodie"
             PCategories existing = categoriesRepository
                     .findBypCategory(cat.getProductCategory()) 
                     .orElseGet(() -> categoriesRepository.save(cat));
@@ -185,7 +178,6 @@ public class ProductsController {
     return new ResponseEntity<>(savedProduct, HttpStatus.CREATED);
 }
 
-    // DELETE product
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
         Products product = productsService.getProductById(id);
@@ -202,9 +194,6 @@ public class ProductsController {
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
-
-    //updates
-
     @PutMapping("/update-full/{id}")
     public ResponseEntity<Products> updateFull(
             @PathVariable Long id,
@@ -216,9 +205,6 @@ public class ProductsController {
             return ResponseEntity.notFound().build();
         }
 
-        // =========================
-        // BASIC
-        // =========================
         p.setProductName(body.getProductName());
         p.setProductPrice(body.getProductPrice());
         p.setProductBrand(body.getProductBrand());
@@ -227,9 +213,6 @@ public class ProductsController {
         p.setPWidth(body.getPWidth());
         p.setPHeight(body.getPHeight());
 
-        // =========================
-        // CATEGORIES
-        // =========================
         if (body.getCategories() != null) {
 
             List<PCategories> cats = new ArrayList<>();
@@ -246,9 +229,6 @@ public class ProductsController {
             p.setCategories(cats);
         }
 
-        // =========================
-        // PSCS
-        // =========================
         boolean wasOutOfStock = p.getSizeColorStock().stream()
                 .mapToInt(PSizeColorStock::getProductStock)
                 .sum() <= 0;
@@ -265,16 +245,12 @@ public class ProductsController {
             }
         }
 
-        // =========================
-        // IMAGES SYNC
-        // =========================
         if (body.getImages() != null) {
 
             List<PImages> keptImages = new ArrayList<>();
 
             for (PImages incoming : body.getImages()) {
 
-                // existing image
                 if (incoming.getProductImage() != null) {
 
                     Optional<PImages> existingImage =
@@ -290,7 +266,6 @@ public class ProductsController {
                 }
             }
 
-            // detect deleted images
             List<PImages> toDelete = new ArrayList<>();
 
             for (PImages existing : p.getImages()) {
@@ -306,7 +281,6 @@ public class ProductsController {
                 }
             }
 
-            // delete removed images from supabase
             for (PImages img : toDelete) {
 
                 if (img.getProductImage() != null) {
@@ -316,7 +290,6 @@ public class ProductsController {
                 }
             }
 
-            // replace images list
             p.getImages().clear();
 
             for (PImages img : keptImages) {
